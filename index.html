@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Money Map</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0a2a58">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="claude:search" content="Money Map is a monthly budget planner. Enter income, core and choice expenses, and money set aside to compound, then see what is unassigned, a score out of three and month-by-month history. Blue gradient design with glass cards and lime accents.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--lime:#74d830;--gold:#ffc447;--grey:#93bbd0;--ink:#fff;--mute:#d8e6f4;--line:#ffffff1c;--glass:#ffffff14;--navy:#0a2a58;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--navy)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font:400 16px/1.45 Inter,system-ui,sans-serif;background:radial-gradient(1500px 1300px at 12% 60px,#107fc9,#0f5b9c 40%,#0a2a58 85%) no-repeat,var(--navy)}
+button,input,select,textarea{font:inherit;color:inherit;background:none;border:0}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+header{background:#0a2a5855;border-bottom:1px solid var(--line)}
+.wrap{max-width:752px;margin:auto;padding:0 16px;position:relative}
+.flex{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header .wrap{height:64px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:500;letter-spacing:.22em;white-space:nowrap}
+.brand button{display:grid;padding:6px;border-radius:50%;letter-spacing:0}
+#help{margin:0 auto 0 0;padding:0;border:0;border-right:1px solid var(--line);width:360px;max-width:92vw;height:100%;max-height:100%;background:#0f3a6b;color:var(--ink)}
+#help::backdrop{background:#020a14cc}
+.pane{position:relative;min-height:100%;padding:calc(24px + env(safe-area-inset-top,0px)) 24px calc(22px + env(safe-area-inset-bottom,0px));color:var(--mute);font-size:15px}
+.pane h2{margin:10px 0;font-size:24px;font-weight:500;color:var(--ink)}
+.pane p{margin:0;line-height:1.45}
+.close{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;width:22px;height:22px;padding:0;border-radius:50%;font-size:18px;line-height:1;color:var(--ink)}
+.close:focus-visible{outline-offset:0}
+.pane ol{list-style:none;margin:28px 0;padding:0;counter-reset:s}
+.pane li{counter-increment:s;position:relative;padding-left:30px;margin-top:22px}
+.pane li::before{content:"0" counter(s);position:absolute;left:0;top:0;font-size:13px;font-weight:600;color:var(--lime)}
+.pane h3{margin:0 0 6px;font-size:17px;font-weight:600;color:var(--ink)}
+.pane li p{line-height:1.65}
+.guide{background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:15px}
+.guide p+p{margin-top:5px}.guide .caps{margin-bottom:8px}
+.guide b{font-weight:500;color:var(--ink)}
+.dot{display:inline-block;flex:none;width:8px;height:8px;border-radius:50%;background:var(--c,var(--lime))}
+.tabs button{height:64px;padding:0;margin-left:14px;color:var(--mute);border-bottom:2px solid transparent}
+.tabs .on{color:var(--ink);border-bottom-color:var(--lime)}
+[hidden]{display:none!important}
+main{padding-top:32px;padding-bottom:40px}
+.caps{text-transform:uppercase;letter-spacing:.18em;font-size:13px;font-weight:600;color:var(--mute);margin:0}
+.month{justify-content:flex-start;gap:6px;min-width:0}
+.month button{display:grid;place-items:center;flex:none;width:36px;height:36px;padding:0;border-radius:50%;color:var(--mute)}
+.month h1{margin:0;line-height:20px;font-size:17px;font-weight:600;letter-spacing:.18em;text-transform:uppercase}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.actions .pill{display:inline-flex;align-items:center;gap:6px;height:32px;margin:0;padding:0 14px}
+.actions .plus{background:var(--lime);border-color:var(--lime);color:var(--navy);font-weight:600}
+.hero{margin:30px 0;align-items:flex-start;flex-wrap:wrap}
+.hero div:last-child{text-align:right;margin-left:auto}
+.big{font-weight:300;font-size:clamp(34px,8.5vw,60px);line-height:1.1}
+.pill{display:inline-block;padding:5px 12px;border-radius:99px;background:var(--glass);font-size:12px}
+button.pill{background:none;border:1px solid var(--line);padding:7px 14px;margin-left:12px}
+.bar{display:flex;height:10px;border-radius:9px;overflow:hidden;background:#ffffff26;margin:28px 0 16px}
+.legend{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:28px}
+.legend>div{display:flex;gap:10px}.legend .dot{margin-top:5px}
+.legend b{display:block;font-weight:500;font-size:17px}
+section{background:var(--glass);border:1px solid var(--line);border-radius:24px;padding:20px;margin-top:28px}
+.total{font-size:22px;font-weight:500}
+.empty{border:1px dashed #ffffff33;border-radius:16px;padding:22px;text-align:center;color:var(--mute);margin-top:12px}
+.item{padding:9px 0;border-bottom:1px solid var(--line)}
+.item span:first-child{flex:1;overflow-wrap:anywhere}
+.x{color:var(--mute);padding:0 6px}
+.sub{margin-top:12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.hint{color:var(--mute);margin:16px 0}
+.foot{border-top:1px solid var(--line);margin-top:8px;padding-top:12px}
+.add{color:var(--lime);font-weight:400;padding:8px 14px}
+form{display:flex;flex-wrap:wrap;gap:8px}
+input,select,textarea{background:var(--glass);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+form input{flex:1;min-width:120px}
+option{background:var(--navy)}
+form .go{background:var(--lime);color:var(--navy);font-weight:600;border-radius:12px;padding:8px 18px}
+.res{padding:8px 0;color:var(--mute)}.res span+span{color:var(--ink)}
+.res.last{border-top:1px solid var(--line);margin-top:8px;color:var(--ink)}
+.res.last span+span{font-size:32px;font-weight:400}
+.badge{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--lime);color:var(--navy);font-weight:600;font-size:18px;margin-right:8px;vertical-align:middle}
+.scores{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0 26px}
+.scores div{background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:12px 16px;font-size:14px}
+.scores div.on{border-color:var(--lime)}
+.scores strong{display:block;font-weight:600;font-size:16px;margin:4px 0}
+textarea{display:block;width:100%;min-height:78px;margin:10px 0 8px;resize:vertical}
+footer{text-align:center;color:#ffffffa6;font-size:13px;padding:12px 0 24px}
+@media(max-width:560px){.caps{letter-spacing:.1em}.legend{grid-template-columns:1fr 1fr}.scores{grid-template-columns:1fr}.brand{letter-spacing:.1em}}
+main.wrap{padding-top:28px;padding-bottom:28px}
+.month{margin-left:-10px}
+#helpBtn{margin-left:-6px}
+.hero{margin:24px 0}
+.legend .dot{margin-top:6px}
+section{margin-top:20px}
+.res{padding:6px 0}.res.last{padding-top:14px}
+.foot{padding-top:10px}.add{margin-bottom:-6px}
+textarea::placeholder{color:#ffffff99}
+footer{padding:0 16px 32px}footer p{margin-bottom:6px}
+@media(max-width:560px){.actions [data-copy]{order:1}textarea{min-height:104px}.tabs button{margin-left:10px}}
+section>h2.caps{margin-bottom:10px}
+#sync{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;padding:0 16px 24px}
+#sync button{border:1px solid var(--line);background:var(--glass);border-radius:99px;padding:8px 18px;font-size:14px;font-weight:600}
+#sync p{width:100%;margin:0;text-align:center;font-size:14px;color:var(--mute)}
+#sync{align-items:center}#sync form{justify-content:center;width:100%}#sync input{flex:0 1 240px}#sync a{color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<header><div class="wrap flex">
+<div class="brand"><button id="helpBtn" aria-label="How it works" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.2 9.2a2.9 2.9 0 0 1 5.6 1c0 1.9-2.8 2.4-2.8 4"/><path d="M12 17.6v.1"/></svg></button><i class="dot"></i>MONEY MAP</div>
+<div class="tabs"><button data-view="now">This month</button><button data-view="hist">History</button></div>
+</div></header>
+<main class="wrap" id="app"></main>
+<dialog id="help" aria-labelledby="helpTitle"><div class="pane">
+<form method="dialog"><button class="close" aria-label="Close" autofocus>×</button></form>
+<p class="caps">How it works</p><h2 id="helpTitle">The monthly ritual</h2>
+<p>Four steps, once a month. Ten minutes, and you know exactly where your money went.</p>
+<ol>
+<li><h3>Capital</h3><p>Everything that comes in this month. Salary, freelance work, side income — list it all so you know your real number.</p></li>
+<li><h3>Core &amp; Choice</h3><p>Split every expense in two. Core is what you need to live. Choice is what you chose. Seeing the split is where the change starts.</p></li>
+<li><h3>Compound</h3><p>What's left doesn't sit around — it goes to work. Emergency fund, education, retirement. Every dollar assigned to a future.</p></li>
+<li><h3>Reflect</h3><p>Your score shows how much of your income is compounding. Adjust one thing next month and run it again.</p></li>
+</ol>
+<div class="guide"><p class="caps">Score guide</p>
+<p><b>3 · Great</b> — 20% or more of income compounding</p>
+<p><b>2 · Okay</b> — 10–20% compounding</p>
+<p><b>1 · Needs work</b> — under 10% compounding</p></div>
+</div></dialog>
+<div id="sync"></div>
+<footer><p class="caps" style="color:inherit">A monthly ritual for your money</p>Based on the original money map by Vincent Chan</footer>
+<script>
+const KEY='tideline-v1';
+const C={ess:['Core','#fff'],life:['Choice','var(--gold)'],grow:['Compound','var(--lime)']};
+let data={};try{data=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const id=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+let month=id(new Date()),view='now',open='';
+const blank=()=>({income:[],ess:[],life:[],grow:[],note:''});
+const save=()=>{if(data[month])data[month].at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}dispatchEvent(new Event('mm-save'))};
+const edit=()=>data[month]||(data[month]=blank());
+const money=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD'});
+const at=m=>{const[y,n]=m.split('-');return new Date(y,n-1,1)};
+const name=m=>at(m).toLocaleString('en-US',{month:'long',year:'numeric'});
+const esc=s=>s.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const sum=a=>a.reduce((t,x)=>t+x.v,0);
+function totals(m){const d=data[m]||blank(),t={};for(const k of ['income','ess','life','grow'])t[k]=sum(d[k]);t.exp=t.ess+t.life;t.left=Math.round((t.income-t.exp-t.grow)*100)/100;t.rate=t.income?t.grow/t.income*100:0;t.score=!t.income?0:t.rate>=20?3:t.rate>=10?2:1;return t}
+const LABEL=['Not started','Needs work','Okay','Great'];
+const pct=(v,t)=>(t.income?v/t.income*100:0).toFixed(1)+'%';
+const signed=n=>(n<0?'−':'')+money(Math.abs(n));
+const rows=(d,k)=>d[k].map((x,i)=>`<div class="item flex"><span>${esc(x.n)}</span><span>${money(x.v)}</span><button class="x" data-del="${k}:${i}" aria-label="Remove ${esc(x.n)}">✕</button></div>`).join('');
+const head=(title,v)=>`<div class="flex"><h2 class="caps">${title}</h2><span class="total">${money(v)}</span></div>`;
+function adder(key,label){
+if(open!==key)return `<div class="foot"><button class="add" data-open="${key}">＋&nbsp; ${label}</button></div>`;
+const pick={exp:['ess','life'],any:['income','ess','life','grow']}[key];
+const names={income:'Income',ess:'Core',life:'Choice',grow:'Compound'};
+return `<div class="foot"><form data-k="${key}">${pick?`<select name="k" aria-label="Type">${pick.map(k=>`<option value="${k}">${names[k]}</option>`).join('')}</select>`:''}<input name="n" placeholder="Name" aria-label="Name" required><input name="v" type="number" min="0.01" step="0.01" placeholder="Amount" aria-label="Amount" required><button class="go">Add</button><button type="button" data-open="">Cancel</button></form></div>`}
+function history(){const ms=Object.keys(data).sort().reverse();
+return `<section style="margin:0"><h2 class="caps">History</h2><p>Capital built so far: ${money(ms.reduce((a,m)=>a+sum(data[m].grow),0))}</p>${ms.map(m=>{const t=totals(m);return `<div class="item flex"><span><button data-go="${m}" style="padding:0;font-weight:500">${name(m)}</button><br>In ${money(t.income)}, spent ${money(t.exp)}, compounded ${money(t.grow)}</span><span class="pill">${LABEL[t.score]}</span></div>`}).join('')||'<div class="empty">No months yet. Add income under This month to start.</div>'}</section>`}
+function render(){
+document.querySelectorAll('.tabs button').forEach(b=>b.className=b.dataset.view===view?'on':'');
+if(view==='hist'){app.innerHTML=history();return}
+const d=data[month]||blank(),t=totals(month),base=Math.max(t.income,t.exp+t.grow)||1;
+const prev=Object.keys(data).filter(m=>m<month&&['income','ess','life','grow'].some(k=>data[m][k].length)).sort().pop();
+const empty=!['income','ess','life','grow'].some(k=>d[k].length);
+const sub=(k,hint)=>`<div class="sub flex" style="--c:${C[k][1]}"><span class="caps"><i class="dot"></i>&nbsp; ${C[k][0]}</span><span>${money(t[k])}</span></div>${rows(d,k)||`<p class="hint">${hint}</p>`}`;
+app.innerHTML=`<div class="flex"><div class="flex month"><button data-shift="-1" aria-label="Previous month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><h1>${name(month)}</h1><button data-shift="1" aria-label="Next month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button></div></div>
+<div class="hero flex"><div><div class="big">${money(t.income)}</div><p class="caps">Income</p></div><div><div class="big">${money(t.exp)}</div><p class="caps">Expenses</p></div></div>
+<div class="actions"><span class="pill caps">${LABEL[t.score]}</span>${empty?`<button class="pill caps" data-copy="${prev||''}" ${prev?'':'disabled title="No earlier month to copy" style="opacity:.6;cursor:default"'}>⧉&nbsp; Use last month’s data</button>`:''}<button class="pill caps plus" data-open="any"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add entry</button></div>
+${open==='any'?`<section>${adder('any','')}</section>`:''}
+<div class="bar">${Object.keys(C).map(k=>`<div style="width:${t[k]/base*100}%;background:${C[k][1]}"></div>`).join('')}</div>
+<div class="legend">${[...Object.keys(C).map(k=>[C[k][0],C[k][1],t[k]]),['Unassigned','var(--grey)',t.left]].map(([n,c,v])=>`<div style="--c:${c}"><i class="dot"></i><div><span class="caps">${n}</span><b>${signed(v)}</b><small>${pct(v,t)}</small></div></div>`).join('')}</div>
+<section>${head('Capital',t.income)}${rows(d,'income')||'<div class="empty">What comes in this month? Start with your main source of income.</div>'}${adder('income','Add income')}</section>
+<section>${head('Core &amp; choice',t.exp)}${sub('ess','Rent, food, utilities: the things you need.')}${sub('life','Dining out, subscriptions: the things you chose.')}${adder('exp','Add expense')}</section>
+<section>${head('Compound',t.grow)}${rows(d,'grow')||'<div class="empty">Send what’s left to work: emergency fund, education, retirement.</div>'}${adder('grow','Add fund')}</section>
+<section><h2 class="caps">Result</h2><div class="res flex"><span>Total income</span><span>${money(t.income)}</span></div><div class="res flex"><span>Total expenses</span><span>${money(t.exp)}</span></div><div class="res flex"><span>Compounded</span><span>${money(t.grow)}</span></div><div class="res last flex"><span>Unassigned</span><span>${signed(t.left)}</span></div></section>
+<section><div class="flex"><div><h2 class="caps">Reflect</h2><div style="font-size:18px;margin-top:8px">Your Money Map score</div></div><div style="font-weight:500;white-space:nowrap"><span class="badge">${t.score||'−'}</span>${LABEL[t.score]}</div></div>
+<div class="scores">${['Under 10%','10–20%','20% or more'].map((r,i)=>`<div class="${t.score===i+1?'on':''}"><span class="caps">Score ${i+1}</span><strong>${LABEL[i+1]}</strong>${r} of income compounding.</div>`).join('')}</div>
+<label class="caps" for="note">What will you change next month?</label><textarea id="note" placeholder="One small adjustment is enough. Maybe a choice becomes a core, maybe a fund gets funded first.">${esc(d.note)}</textarea><div id="saved" style="text-align:right;font-size:14px">${d.note?'Saved':'Nothing written yet'}</div></section>`;
+}
+document.addEventListener('click',e=>{
+const b=e.target.closest('button');
+if(e.target===help){help.close();return}
+if(!b)return;if(b.id==='helpBtn'){help.showModal();return}
+const s=b.dataset;
+if(s.view){view=s.view;open=''}
+else if(s.shift){const d=at(month);d.setMonth(d.getMonth()+ +s.shift);month=id(d);open=''}
+else if(s.go){month=s.go;view='now'}
+else if(s.open!==undefined)open=s.open;
+else if(s.del){const[k,i]=s.del.split(':');edit()[k].splice(i,1);save()}
+else if(s.copy){data[month]={...JSON.parse(JSON.stringify(data[s.copy])),note:edit().note};save()}
+else return;
+render();
+if(s.open)app.querySelector('form input').focus()});
+app.addEventListener('submit',e=>{e.preventDefault();const f=e.target,x=f.elements,key=f.dataset.k,k=x.k?x.k.value:key,n=x.n.value.trim(),v=Math.round(x.v.value*100)/100;if(!n||!(v>0))return;edit()[k].push({n,v});save();open='';render()});
+app.addEventListener('input',e=>{if(e.target.id==='note'){edit().note=e.target.value;save();saved.textContent=e.target.value?'Saved':'Nothing written yet'}});
+render();
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+<script type="module" src="sync.js"></script>
+</body>
+</html>
