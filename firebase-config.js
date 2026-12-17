@@ -7,3 +7,4 @@ export default {
   storageBucket: "vc-money-map.firebasestorage.app",
   messagingSenderId: "507702166835",
   appId: "1:507702166835:web:44e04e15fae12ff71aea46"
+ };
