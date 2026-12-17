@@ -2,7 +2,14 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     match /users/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow get, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['salt', 'iv', 'blob', 'updated'])
+        && request.resource.data.keys().hasAll(['salt', 'iv', 'blob', 'updated'])
+        && request.resource.data.salt is string && request.resource.data.salt.size() <= 32
+        && request.resource.data.iv is string && request.resource.data.iv.size() <= 24
+        && request.resource.data.blob is string && request.resource.data.blob.size() <= 1000000
+        && request.resource.data.updated == request.time;
     }
   }
 }
