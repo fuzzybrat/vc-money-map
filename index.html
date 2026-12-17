@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jLgBhj/qYcBXTruJ14NTsD2ljgVnFalnqfshQE1KKjI=' 'sha256-glBqoHA8Wk/pEZ4vkXguKtFwj21Z6gsKChqc23dPauU=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://fonts.gstatic.com; frame-src https://vc-money-map.firebaseapp.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-aHuheJJRnZxGpOO+/Zv4Yyg/QQSLTS86BPn2jDGWvXk=' 'sha256-glBqoHA8Wk/pEZ4vkXguKtFwj21Z6gsKChqc23dPauU=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://fonts.gstatic.com; frame-src https://vc-money-map.firebaseapp.com; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Money Map</title>
@@ -66,7 +66,8 @@ section{background:var(--glass);border:1px solid var(--line);border-radius:24px;
 .empty{border:1px dashed #ffffff33;border-radius:16px;padding:22px;text-align:center;color:var(--mute);margin-top:12px}
 .item{padding:9px 0;border-bottom:1px solid var(--line)}
 .item span:first-child{flex:1;overflow-wrap:anywhere}
-.x{color:var(--mute);padding:0 6px}
+.x{color:var(--mute);padding:4px 8px}
+.item .tools{flex:none;white-space:nowrap}.item form{width:100%}
 .sub{margin-top:12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
 .hint{color:var(--mute);margin:16px 0}
 .foot{border-top:1px solid var(--line);margin-top:8px;padding-top:12px}
@@ -135,7 +136,7 @@ const C={ess:['Core','#fff'],life:['Choice','var(--gold)'],grow:['Compound','var
 const clean=all=>{const out={};for(const[m,d]of Object.entries(all||{})){if(!/^\d{4}-\d{2}$/.test(m)||!d)continue;const o={note:String(d.note||''),at:Number(d.at)||0};for(const k of['income','ess','life','grow'])o[k]=(Array.isArray(d[k])?d[k]:[]).filter(x=>x&&typeof x.n==='string'&&Number.isFinite(x.v));out[m]=o}return out};
 let data={};try{data=clean(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 const id=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
-let month=id(new Date()),view='now',open='';
+let month=id(new Date()),view='now',open='',editing=null;
 const blank=()=>({income:[],ess:[],life:[],grow:[],note:''});
 const save=()=>{if(data[month])data[month].at=Date.now();try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}dispatchEvent(new Event('mm-save'))};
 const edit=()=>data[month]||(data[month]=blank());
@@ -148,7 +149,7 @@ function totals(m){const d=data[m]||blank(),t={};for(const k of ['income','ess',
 const LABEL=['Not started','Needs work','Okay','Great'];
 const pct=(v,t)=>(t.income?v/t.income*100:0).toFixed(1)+'%';
 const signed=n=>(n<0?'−':'')+money(Math.abs(n));
-const rows=(d,k)=>d[k].map((x,i)=>`<div class="item flex"><span>${esc(x.n)}</span><span>${money(x.v)}</span><button class="x" data-del="${k}:${i}" aria-label="Remove ${esc(x.n)}">✕</button></div>`).join('');
+const rows=(d,k)=>d[k].map((x,i)=>editing&&editing.k===k&&editing.i===i?`<div class="item"><form data-edit="1"><input name="n" value="${esc(x.n)}" aria-label="Name" required><input name="v" type="number" min="0.01" step="0.01" value="${x.v}" aria-label="Amount" required><button class="go">Save</button><button type="button" data-cancel="1">Cancel</button></form></div>`:`<div class="item flex"><span>${esc(x.n)}</span><span>${money(x.v)}</span><span class="tools"><button class="x" data-edit="${k}:${i}" aria-label="Edit ${esc(x.n)}">✎</button><button class="x" data-del="${k}:${i}" aria-label="Remove ${esc(x.n)}">✕</button></span></div>`).join('');
 const head=(title,v)=>`<div class="flex"><h2 class="caps">${title}</h2><span class="total">${money(v)}</span></div>`;
 function adder(key,label){
 if(open!==key)return `<div class="foot"><button class="add" data-open="${key}">＋&nbsp; ${label}</button></div>`;
@@ -183,6 +184,10 @@ const b=e.target.closest('button');
 if(e.target===help){help.close();return}
 if(!b)return;if(b.id==='helpBtn'){help.showModal();return}
 const s=b.dataset;
+if(b.type==='submit'&&b.closest('form[data-edit]'))return;
+if(s.cancel){editing=null;render();return}
+if(s.edit){const[k,i]=s.edit.split(':'),x=data[month][k][i];editing={k,i:+i,n:x.n,v:x.v};open='';render();app.querySelector('form[data-edit] input').focus();return}
+if(s.view||s.shift||s.go||s.del||s.copy||s.open!==undefined)editing=null;
 if(s.view){view=s.view;open=''}
 else if(s.shift){const d=at(month);d.setMonth(d.getMonth()+ +s.shift);month=id(d);open=''}
 else if(s.go){month=s.go;view='now'}
@@ -192,7 +197,11 @@ else if(s.copy){data[month]={...JSON.parse(JSON.stringify(data[s.copy])),note:ed
 else return;
 render();
 if(s.open)app.querySelector('form input').focus()});
-app.addEventListener('submit',e=>{e.preventDefault();const f=e.target,x=f.elements,key=f.dataset.k,k=x.k?x.k.value:key,n=x.n.value.trim(),v=Math.round(x.v.value*100)/100;if(!n||!(v>0))return;edit()[k].push({n,v});save();open='';render()});
+app.addEventListener('submit',e=>{e.preventDefault();const f=e.target,x=f.elements;
+if(f.dataset.edit){const n=x.n.value.trim(),v=Math.round(x.v.value*100)/100;if(!n||!(v>0))return;
+const list=edit()[editing.k],same=y=>y&&y.n===editing.n&&y.v===editing.v,row=same(list[editing.i])?list[editing.i]:list.find(same);
+editing=null;if(row){row.n=n;row.v=v;save()}render();return}
+const key=f.dataset.k,k=x.k?x.k.value:key,n=x.n.value.trim(),v=Math.round(x.v.value*100)/100;if(!n||!(v>0))return;edit()[k].push({n,v});save();open='';render()});
 app.addEventListener('input',e=>{if(e.target.id==='note'){edit().note=e.target.value;save();saved.textContent=e.target.value?'Saved':'Nothing written yet'}});
 render();
 </script>
