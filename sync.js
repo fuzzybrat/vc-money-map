@@ -8,7 +8,7 @@ else start().catch(()=>show('Sync could not load. Your data is still saved on th
 async function start(){
 const [{initializeApp},A,F]=await Promise.all(['app','auth','firestore'].map(n=>import(`${V}firebase-${n}.js`)));
 const app=initializeApp(config),auth=A.getAuth(app),db=F.getFirestore(app);
-let user=null,key=null,salt=null,timer,queue=Promise.resolve();
+let user=null,key=null,salt=null,fresh=false,timer,queue=Promise.resolve();
 const ref=()=>F.doc(db,'users',user.uid);
 const b64=a=>{let s='';new Uint8Array(a).forEach(c=>s+=String.fromCharCode(c));return btoa(s)};
 const bin=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -23,19 +23,23 @@ async function sync(){
   const u=user,k=key,s=salt;
   const merged=await F.runTransaction(db,async tx=>{
     const snap=await tx.get(ref());
+    // Never recreate a copy that was deleted, or overwrite one with a new passphrase, from another device.
+    if(snap.exists()?snap.data().salt!==b64(s):!fresh)throw new Error('reset');
     const all=merge(data,snap.exists()?await open_(snap.data(),k):{});
     const iv=crypto.getRandomValues(new Uint8Array(12));
     const blob=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(all)));
     tx.set(ref(),{salt:b64(s),iv:b64(iv),blob:b64(blob),updated:F.serverTimestamp()});
     return all});
+  fresh=false;
   if(u!==user)return;
-  const next=merge(data,merged),changed=JSON.stringify(next)!==JSON.stringify(data);
+  const next=merge(data,clean(merged)),changed=JSON.stringify(next)!==JSON.stringify(data);
   data=next;
   try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
   if(changed&&!document.activeElement.matches('input,textarea,select'))render();
 }
 const run=()=>queue=queue.then(sync).then(()=>{if(key)status('Synced and encrypted.')})
-  .catch(()=>status('Saved on this device. Sync will retry when you are online.'));
+  .catch(e=>{if(e.message!=='reset')return status('Saved on this device. Sync will retry when you are online.');
+    key=null;return askPass()});
 function status(text){show(`${text} Signed in as ${esc(user.email||'your account')}.`,btn('out','Sign out')+btn('wipe','Delete synced data')+btn('close','Delete account'))}
 async function askPass(){
   const snap=await F.getDocFromServer(ref());
@@ -47,7 +51,7 @@ async function askPass(){
     if(p2&&p2.value!==p){p2.value='';p2.placeholder='Passphrases did not match';return}
     try{const s=isNew?crypto.getRandomValues(new Uint8Array(16)):bin(snap.data().salt),k=await derive(p,s);
       if(!isNew)await open_(snap.data(),k);
-      salt=s;key=k;status('Syncing…');run()}
+      salt=s;key=k;fresh=isNew;status('Syncing…');run()}
     catch(err){document.getElementById('pass').value='';document.getElementById('pass').placeholder='Wrong passphrase, try again'}};
 }
 const signIn=()=>A.signInWithPopup(auth,new A.GoogleAuthProvider()).catch(()=>signedOut('Sign-in did not finish. Try again.'));

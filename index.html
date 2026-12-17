@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-jLgBhj/qYcBXTruJ14NTsD2ljgVnFalnqfshQE1KKjI=' 'sha256-glBqoHA8Wk/pEZ4vkXguKtFwj21Z6gsKChqc23dPauU=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://fonts.gstatic.com; frame-src https://vc-money-map.firebaseapp.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Money Map</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -129,7 +131,9 @@ section>h2.caps{margin-bottom:10px}
 <script>
 const KEY='tideline-v1';
 const C={ess:['Core','#fff'],life:['Choice','var(--gold)'],grow:['Compound','var(--lime)']};
-let data={};try{data=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+// Only accept well-formed months and rows, whether they come from this device or from sync.
+const clean=all=>{const out={};for(const[m,d]of Object.entries(all||{})){if(!/^\d{4}-\d{2}$/.test(m)||!d)continue;const o={note:String(d.note||''),at:Number(d.at)||0};for(const k of['income','ess','life','grow'])o[k]=(Array.isArray(d[k])?d[k]:[]).filter(x=>x&&typeof x.n==='string'&&Number.isFinite(x.v));out[m]=o}return out};
+let data={};try{data=clean(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 const id=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
 let month=id(new Date()),view='now',open='';
 const blank=()=>({income:[],ess:[],life:[],grow:[],note:''});
