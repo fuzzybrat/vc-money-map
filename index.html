@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-aHuheJJRnZxGpOO+/Zv4Yyg/QQSLTS86BPn2jDGWvXk=' 'sha256-glBqoHA8Wk/pEZ4vkXguKtFwj21Z6gsKChqc23dPauU=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://fonts.gstatic.com; frame-src https://vc-money-map.firebaseapp.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-85H14g23UrFvxQvedZ8+zcJ8JvmbewRARZWGv639f64=' 'sha256-glBqoHA8Wk/pEZ4vkXguKtFwj21Z6gsKChqc23dPauU=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://fonts.gstatic.com; frame-src https://vc-money-map.firebaseapp.com; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Money Map</title>
@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#0a2a58">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<meta name="claude:search" content="Money Map is a monthly budget planner. Enter income, core and choice expenses, and money set aside to compound, then see what is unassigned, a score out of three and month-by-month history. Blue gradient design with glass cards and lime accents.">
+<meta name="claude:search" content="Money Map is a monthly budget planner. Enter income, core and choice expenses, and money set aside to invest, then see what is left over, a score out of three and month-by-month history. Blue gradient design with glass cards and lime accents.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--lime:#74d830;--gold:#ffc447;--grey:#93bbd0;--ink:#fff;--mute:#d8e6f4;--line:#ffffff1c;--glass:#ffffff14;--navy:#0a2a58;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);background:var(--navy)}
@@ -119,19 +119,19 @@ section>h2.caps{margin-bottom:10px}
 <ol>
 <li><h3>Capital</h3><p>Everything that comes in this month. Salary, freelance work, side income — list it all so you know your real number.</p></li>
 <li><h3>Core &amp; Choice</h3><p>Split every expense in two. Core is what you need to live. Choice is what you chose. Seeing the split is where the change starts.</p></li>
-<li><h3>Compound</h3><p>What's left doesn't sit around — it goes to work. Emergency fund, education, retirement. Every dollar assigned to a future.</p></li>
-<li><h3>Reflect</h3><p>Your score shows how much of your income is compounding. Adjust one thing next month and run it again.</p></li>
+<li><h3>Invest</h3><p>What's left doesn't sit around — it goes to work. Emergency fund, education, retirement. Every dollar assigned to a future.</p></li>
+<li><h3>Reflect</h3><p>Your score shows how much of your income is invested. Adjust one thing next month and run it again.</p></li>
 </ol>
 <div class="guide"><p class="caps">Score guide</p>
-<p><b>3 · Great</b> — 20% or more of income compounding</p>
-<p><b>2 · Okay</b> — 10–20% compounding</p>
-<p><b>1 · Needs work</b> — under 10% compounding</p></div>
+<p><b>3 · Great</b> — 20% or more of income invested</p>
+<p><b>2 · Okay</b> — 10–20% invested</p>
+<p><b>1 · Needs work</b> — under 10% invested</p></div>
 </div></dialog>
 <div id="sync"></div>
 <footer><p class="caps" style="color:inherit">A monthly ritual for your money</p>Based on the original money map by Vincent Chan</footer>
 <script>
 const KEY='tideline-v1';
-const C={ess:['Core','#fff'],life:['Choice','var(--gold)'],grow:['Compound','var(--lime)']};
+const C={ess:['Core','#fff'],life:['Choice','var(--gold)'],grow:['Invest','var(--lime)']};
 // Only accept well-formed months and rows, whether they come from this device or from sync.
 const clean=all=>{const out={};for(const[m,d]of Object.entries(all||{})){if(!/^\d{4}-\d{2}$/.test(m)||!d)continue;const o={note:String(d.note||''),at:Number(d.at)||0};for(const k of['income','ess','life','grow'])o[k]=(Array.isArray(d[k])?d[k]:[]).filter(x=>x&&typeof x.n==='string'&&Number.isFinite(x.v));out[m]=o}return out};
 let data={};try{data=clean(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
@@ -154,10 +154,10 @@ const head=(title,v)=>`<div class="flex"><h2 class="caps">${title}</h2><span cla
 function adder(key,label){
 if(open!==key)return `<div class="foot"><button class="add" data-open="${key}">＋&nbsp; ${label}</button></div>`;
 const pick={exp:['ess','life'],any:['income','ess','life','grow']}[key];
-const names={income:'Income',ess:'Core',life:'Choice',grow:'Compound'};
+const names={income:'Income',ess:'Core',life:'Choice',grow:'Invest'};
 return `<div class="foot"><form data-k="${key}">${pick?`<select name="k" aria-label="Type">${pick.map(k=>`<option value="${k}">${names[k]}</option>`).join('')}</select>`:''}<input name="n" placeholder="Name" aria-label="Name" required><input name="v" type="number" min="0.01" step="0.01" placeholder="Amount" aria-label="Amount" required><button class="go">Add</button><button type="button" data-open="">Cancel</button></form></div>`}
 function history(){const ms=Object.keys(data).sort().reverse();
-return `<section style="margin:0"><h2 class="caps">History</h2><p>Capital built so far: ${money(ms.reduce((a,m)=>a+sum(data[m].grow),0))}</p>${ms.map(m=>{const t=totals(m);return `<div class="item flex"><span><button data-go="${m}" style="padding:0;font-weight:500">${name(m)}</button><br>In ${money(t.income)}, spent ${money(t.exp)}, compounded ${money(t.grow)}</span><span class="pill">${LABEL[t.score]}</span></div>`}).join('')||'<div class="empty">No months yet. Add income under This month to start.</div>'}</section>`}
+return `<section style="margin:0"><h2 class="caps">History</h2><p>Capital built so far: ${money(ms.reduce((a,m)=>a+sum(data[m].grow),0))}</p>${ms.map(m=>{const t=totals(m);return `<div class="item flex"><span><button data-go="${m}" style="padding:0;font-weight:500">${name(m)}</button><br>In ${money(t.income)}, spent ${money(t.exp)}, invested ${money(t.grow)}</span><span class="pill">${LABEL[t.score]}</span></div>`}).join('')||'<div class="empty">No months yet. Add income under This month to start.</div>'}</section>`}
 function render(){
 document.querySelectorAll('.tabs button').forEach(b=>b.className=b.dataset.view===view?'on':'');
 if(view==='hist'){app.innerHTML=history();return}
@@ -170,13 +170,13 @@ app.innerHTML=`<div class="flex"><div class="flex month"><button data-shift="-1"
 <div class="actions"><span class="pill caps">${LABEL[t.score]}</span>${empty?`<button class="pill caps" data-copy="${prev||''}" ${prev?'':'disabled title="No earlier month to copy" style="opacity:.6;cursor:default"'}>⧉&nbsp; Use last month’s data</button>`:''}<button class="pill caps plus" data-open="any"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add entry</button></div>
 ${open==='any'?`<section>${adder('any','')}</section>`:''}
 <div class="bar">${Object.keys(C).map(k=>`<div style="width:${t[k]/base*100}%;background:${C[k][1]}"></div>`).join('')}</div>
-<div class="legend">${[...Object.keys(C).map(k=>[C[k][0],C[k][1],t[k]]),['Unassigned','var(--grey)',t.left]].map(([n,c,v])=>`<div style="--c:${c}"><i class="dot"></i><div><span class="caps">${n}</span><b>${signed(v)}</b><small>${pct(v,t)}</small></div></div>`).join('')}</div>
+<div class="legend">${[...Object.keys(C).map(k=>[C[k][0],C[k][1],t[k]]),['Left over','var(--grey)',t.left]].map(([n,c,v])=>`<div style="--c:${c}"><i class="dot"></i><div><span class="caps">${n}</span><b>${signed(v)}</b><small>${pct(v,t)}</small></div></div>`).join('')}</div>
 <section>${head('Capital',t.income)}${rows(d,'income')||'<div class="empty">What comes in this month? Start with your main source of income.</div>'}${adder('income','Add income')}</section>
 <section>${head('Core &amp; choice',t.exp)}${sub('ess','Rent, food, utilities: the things you need.')}${sub('life','Dining out, subscriptions: the things you chose.')}${adder('exp','Add expense')}</section>
-<section>${head('Compound',t.grow)}${rows(d,'grow')||'<div class="empty">Send what’s left to work: emergency fund, education, retirement.</div>'}${adder('grow','Add fund')}</section>
-<section><h2 class="caps">Result</h2><div class="res flex"><span>Total income</span><span>${money(t.income)}</span></div><div class="res flex"><span>Total expenses</span><span>${money(t.exp)}</span></div><div class="res flex"><span>Compounded</span><span>${money(t.grow)}</span></div><div class="res last flex"><span>Unassigned</span><span>${signed(t.left)}</span></div></section>
+<section>${head('Invest',t.grow)}${rows(d,'grow')||'<div class="empty">Send what’s left to work: emergency fund, education, retirement.</div>'}${adder('grow','Add fund')}</section>
+<section><h2 class="caps">Result</h2><div class="res flex"><span>Total income</span><span>${money(t.income)}</span></div><div class="res flex"><span>Total expenses</span><span>${money(t.exp)}</span></div><div class="res flex"><span>Invested</span><span>${money(t.grow)}</span></div><div class="res last flex"><span>Left over</span><span>${signed(t.left)}</span></div></section>
 <section><div class="flex"><div><h2 class="caps">Reflect</h2><div style="font-size:18px;margin-top:8px">Your Money Map score</div></div><div style="font-weight:500;white-space:nowrap"><span class="badge">${t.score||'−'}</span>${LABEL[t.score]}</div></div>
-<div class="scores">${['Under 10%','10–20%','20% or more'].map((r,i)=>`<div class="${t.score===i+1?'on':''}"><span class="caps">Score ${i+1}</span><strong>${LABEL[i+1]}</strong>${r} of income compounding.</div>`).join('')}</div>
+<div class="scores">${['Under 10%','10–20%','20% or more'].map((r,i)=>`<div class="${t.score===i+1?'on':''}"><span class="caps">Score ${i+1}</span><strong>${LABEL[i+1]}</strong>${r} of income invested.</div>`).join('')}</div>
 <label class="caps" for="note">What will you change next month?</label><textarea id="note" placeholder="One small adjustment is enough. Maybe a choice becomes a core, maybe a fund gets funded first.">${esc(d.note)}</textarea><div id="saved" style="text-align:right;font-size:14px">${d.note?'Saved':'Nothing written yet'}</div></section>`;
 }
 document.addEventListener('click',e=>{
