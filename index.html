@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-85H14g23UrFvxQvedZ8+zcJ8JvmbewRARZWGv639f64=' 'sha256-glBqoHA8Wk/pEZ4vkXguKtFwj21Z6gsKChqc23dPauU=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://fonts.gstatic.com; frame-src https://vc-money-map.firebaseapp.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-27EikjLqG+8lUa23oTKjaD+MhOZOffZZj8Pdkfx6DsM=' 'sha256-glBqoHA8Wk/pEZ4vkXguKtFwj21Z6gsKChqc23dPauU=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://fonts.gstatic.com; frame-src https://vc-money-map.firebaseapp.com; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Money Map</title>
@@ -99,12 +99,17 @@ section{margin-top:20px}
 .foot{padding-top:10px}.add{margin-bottom:-6px}
 textarea::placeholder{color:#ffffff99}
 footer{padding:0 16px 32px}footer p{margin-bottom:6px}
-@media(max-width:560px){.actions [data-copy]{order:1}textarea{min-height:104px}.tabs button{margin-left:10px}}
+@media(max-width:560px){textarea{min-height:104px}.tabs button{margin-left:10px}}
 section>h2.caps{margin-bottom:10px}
 #sync{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;padding:0 16px 24px}
 #sync button{border:1px solid var(--line);background:var(--glass);border-radius:99px;padding:8px 18px;font-size:14px;font-weight:600}
 #sync p{width:100%;margin:0;text-align:center;font-size:14px;color:var(--mute)}
 #sync{align-items:center}#sync form{justify-content:center;width:100%}#sync input{flex:0 1 240px}#sync a{color:var(--mute);font-size:14px}
+.rep{display:flex;align-items:center;gap:8px;width:100%;font-size:14px;color:var(--mute)}
+.rep input{flex:none;min-width:0;width:18px;height:18px;padding:0;accent-color:var(--lime)}
+.rpt{color:var(--lime);font-size:14px}
+.legend2{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:14px;color:var(--mute)}.legend2 .dot{margin-right:4px}
+#app .pill.caps{cursor:pointer}
 </style>
 </head>
 <body>
@@ -143,7 +148,7 @@ section>h2.caps{margin-bottom:10px}
 const KEY='tideline-v1';
 const C={ess:['Core','#fff'],life:['Choice','var(--gold)'],grow:['Invest','var(--lime)']};
 // Only accept well-formed months and rows, whether they come from this device or from sync.
-const clean=all=>{const out={};for(const[m,d]of Object.entries(all||{})){if(!/^\d{4}-\d{2}$/.test(m)||!d)continue;const o={note:String(d.note||''),at:Number(d.at)||0};for(const k of['income','ess','life','grow'])o[k]=(Array.isArray(d[k])?d[k]:[]).filter(x=>x&&typeof x.n==='string'&&Number.isFinite(x.v));out[m]=o}return out};
+const clean=all=>{const out={};for(const[m,d]of Object.entries(all||{})){if(!/^\d{4}-\d{2}$/.test(m)||!d)continue;const o={note:String(d.note||''),at:Number(d.at)||0,auto:!!d.auto};for(const k of['income','ess','life','grow'])o[k]=(Array.isArray(d[k])?d[k]:[]).filter(x=>x&&typeof x.n==='string'&&Number.isFinite(x.v));out[m]=o}return out};
 let data={};try{data=clean(JSON.parse(localStorage.getItem(KEY)))}catch(e){}
 const id=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
 let month=id(new Date()),view='now',open='',editing=null;
@@ -159,25 +164,41 @@ function totals(m){const d=data[m]||blank(),t={};for(const k of ['income','ess',
 const LABEL=['Not started','Needs work','Okay','Great'];
 const pct=(v,t)=>(t.income?v/t.income*100:0).toFixed(1)+'%';
 const signed=n=>(n<0?'−':'')+money(Math.abs(n));
-const rows=(d,k)=>d[k].map((x,i)=>editing&&editing.k===k&&editing.i===i?`<div class="item"><form data-edit="1"><input name="n" value="${esc(x.n)}" aria-label="Name" required><input name="v" type="number" min="0.01" step="0.01" value="${x.v}" aria-label="Amount" required><button class="go">Save</button><button type="button" data-cancel="1">Cancel</button></form></div>`:`<div class="item flex"><span>${esc(x.n)}</span><span>${money(x.v)}</span><span class="tools"><button class="x" data-edit="${k}:${i}" aria-label="Edit ${esc(x.n)}">✎</button><button class="x" data-del="${k}:${i}" aria-label="Remove ${esc(x.n)}">✕</button></span></div>`).join('');
+const rows=(d,k)=>d[k].map((x,i)=>editing&&editing.k===k&&editing.i===i?`<div class="item"><form data-edit="1"><input name="n" value="${esc(x.n)}" aria-label="Name" required><input name="v" type="number" min="0.01" step="0.01" value="${x.v}" aria-label="Amount" required><button class="go">Save</button><button type="button" data-cancel="1">Cancel</button><label class="rep"><input type="checkbox" name="r" ${x.r?'checked':''}>Repeat every month</label></form></div>`:`<div class="item flex"><span>${esc(x.n)}${x.r?' <span class="rpt" title="Repeats every month" aria-label="Repeats every month">↻</span>':''}</span><span>${money(x.v)}</span><span class="tools"><button class="x" data-edit="${k}:${i}" aria-label="Edit ${esc(x.n)}">✎</button><button class="x" data-del="${k}:${i}" aria-label="Remove ${esc(x.n)}">✕</button></span></div>`).join('');
 const head=(title,v)=>`<div class="flex"><h2 class="caps">${title}</h2><span class="total">${money(v)}</span></div>`;
 function adder(key,label){
 if(open!==key)return `<div class="foot"><button class="add" data-open="${key}">＋&nbsp; ${label}</button></div>`;
 const pick={exp:['ess','life'],any:['income','ess','life','grow']}[key];
 const names={income:'Income',ess:'Core',life:'Choice',grow:'Invest'};
-return `<div class="foot"><form data-k="${key}">${pick?`<select name="k" aria-label="Type">${pick.map(k=>`<option value="${k}">${names[k]}</option>`).join('')}</select>`:''}<input name="n" placeholder="Name" aria-label="Name" required><input name="v" type="number" min="0.01" step="0.01" placeholder="Amount" aria-label="Amount" required><button class="go">Add</button><button type="button" data-open="">Cancel</button></form></div>`}
+return `<div class="foot"><form data-k="${key}">${pick?`<select name="k" aria-label="Type">${pick.map(k=>`<option value="${k}">${names[k]}</option>`).join('')}</select>`:''}<input name="n" placeholder="Name" aria-label="Name" required><input name="v" type="number" min="0.01" step="0.01" placeholder="Amount" aria-label="Amount" required><button class="go">Add</button><button type="button" data-open="">Cancel</button><label class="rep"><input type="checkbox" name="r">Repeat every month</label></form></div>`}
+const LISTS=['income','ess','life','grow'];
+// A new, empty month up to today starts with last month's repeating entries.
+function autoFill(){const d=data[month];if(month>id(new Date())||(d&&(d.auto||LISTS.some(k=>d[k].length))))return;
+const prev=Object.keys(data).filter(m=>m<month).sort().pop();if(!prev)return;
+const rec=k=>data[prev][k].filter(x=>x.r).map(x=>({...x}));
+if(!LISTS.some(k=>rec(k).length))return;
+const t=edit();LISTS.forEach(k=>t[k].push(...rec(k)));t.auto=true;save()}
+const MC=[['ess','Core','#fff'],['life','Choice','var(--gold)'],['grow','Invest','var(--lime)'],['left','Left over','var(--grey)']];
+function chart(){const ms=Object.keys(data).sort().slice(-12);if(!ms.length)return '';
+const R=ms.map(m=>{const t=totals(m);return{m,t:{...t,left:Math.max(t.left,0)}}}),max=Math.max(1,...R.map(x=>x.t.ess+x.t.life+x.t.grow+x.t.left)),W=600,H=190,step=W/R.length,bw=Math.min(40,step*.62);
+const bars=R.map((x,i)=>{let y=H;const cx=i*step+step/2;
+return MC.map(([k,,c])=>{const h=x.t[k]/max*H;y-=h;return h>0?`<rect x="${cx-bw/2}" y="${y}" width="${bw}" height="${h}" fill="${c}" rx="2"/>`:''}).join('')+`<text x="${cx}" y="${H+18}" text-anchor="middle" font-size="12" fill="#d8e6f4">${at(x.m).toLocaleString('en-US',{month:'short'})}${at(x.m).getMonth()===0||!i?' ’'+String(at(x.m).getFullYear()).slice(2):''}</text>`}).join('');
+const sr=R.map(x=>`${name(x.m)}: invested ${money(x.t.grow)}, left over ${money(x.t.left)}`).join('. ');
+return `<section style="margin:0 0 20px"><h2 class="caps">Where your money went</h2><svg viewBox="0 -14 ${W} ${H+34}" width="100%" role="img" aria-label="Monthly chart. ${esc(sr)}" style="margin-top:12px"><text x="0" y="-2" font-size="12" fill="#d8e6f4">${money(max)}</text><line x1="0" x2="${W}" y1="${H}" y2="${H}" stroke="#ffffff33"/>${bars}</svg><div class="legend2">${MC.map(([,n,c])=>`<span><i class="dot" style="--c:${c}"></i> ${n}</span>`).join('')}</div></section>`}
+const csvCell=v=>{v=String(v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+function csv(){const T={income:'Income',ess:'Core',life:'Choice',grow:'Invest'},out=[['Month','Type','Name','Amount','Repeats monthly']];
+for(const m of Object.keys(data).sort())for(const k of LISTS)for(const x of data[m][k])out.push([m,T[k],x.n,x.v.toFixed(2),x.r?'Yes':'No']);
+return '\ufeff'+out.map(r=>r.map(csvCell).join(',')).join('\r\n')}
 function history(){const ms=Object.keys(data).sort().reverse();
-return `<section style="margin:0"><h2 class="caps">History</h2><p>Capital built so far: ${money(ms.reduce((a,m)=>a+sum(data[m].grow),0))}</p>${ms.map(m=>{const t=totals(m);return `<div class="item flex"><span><button data-go="${m}" style="padding:0;font-weight:500">${name(m)}</button><br>In ${money(t.income)}, spent ${money(t.exp)}, invested ${money(t.grow)}</span><span class="pill">${LABEL[t.score]}</span></div>`}).join('')||'<div class="empty">No months yet. Add income under This month to start.</div>'}</section>`}
+return chart()+`<section style="margin:0"><div class="flex"><h2 class="caps">History</h2>${ms.length?'<button id="csv" class="pill caps">Export CSV</button>':''}</div><p>Invested so far: ${money(ms.reduce((a,m)=>a+sum(data[m].grow),0))}</p>${ms.map(m=>{const t=totals(m);return `<div class="item flex"><span><button data-go="${m}" style="padding:0;font-weight:500">${name(m)}</button><br>In ${money(t.income)}, spent ${money(t.exp)}, invested ${money(t.grow)}</span><span class="pill">${LABEL[t.score]}</span></div>`}).join('')||'<div class="empty">No months yet. Add income under This month to start.</div>'}</section>`}
 function render(){
 document.querySelectorAll('.tabs button').forEach(b=>b.className=b.dataset.view===view?'on':'');
 if(view==='hist'){app.innerHTML=history();return}
-const d=data[month]||blank(),t=totals(month),base=Math.max(t.income,t.exp+t.grow)||1;
-const prev=Object.keys(data).filter(m=>m<month&&['income','ess','life','grow'].some(k=>data[m][k].length)).sort().pop();
-const empty=!['income','ess','life','grow'].some(k=>d[k].length);
+autoFill();const d=data[month]||blank(),t=totals(month),base=Math.max(t.income,t.exp+t.grow)||1;
 const sub=(k,hint)=>`<div class="sub flex" style="--c:${C[k][1]}"><span class="caps"><i class="dot"></i>&nbsp; ${C[k][0]}</span><span>${money(t[k])}</span></div>${rows(d,k)||`<p class="hint">${hint}</p>`}`;
 app.innerHTML=`<div class="flex"><div class="flex month"><button data-shift="-1" aria-label="Previous month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><h1>${name(month)}</h1><button data-shift="1" aria-label="Next month"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></button></div></div>
 <div class="hero flex"><div><div class="big">${money(t.income)}</div><p class="caps">Income</p></div><div><div class="big">${money(t.exp)}</div><p class="caps">Expenses</p></div></div>
-<div class="actions"><span class="pill caps">${LABEL[t.score]}</span>${empty?`<button class="pill caps" data-copy="${prev||''}" ${prev?'':'disabled title="No earlier month to copy" style="opacity:.6;cursor:default"'}>⧉&nbsp; Use last month’s data</button>`:''}<button class="pill caps plus" data-open="any"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add entry</button></div>
+<div class="actions"><span class="pill caps">${LABEL[t.score]}</span><button class="pill caps plus" data-open="any"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add entry</button></div>
 ${open==='any'?`<section>${adder('any','')}</section>`:''}
 <div class="bar">${Object.keys(C).map(k=>`<div style="width:${t[k]/base*100}%;background:${C[k][1]}"></div>`).join('')}</div>
 <div class="legend">${[...Object.keys(C).map(k=>[C[k][0],C[k][1],t[k]]),['Left over','var(--grey)',t.left]].map(([n,c,v])=>`<div style="--c:${c}"><i class="dot"></i><div><span class="caps">${n}</span><b>${signed(v)}</b><small>${pct(v,t)}</small></div></div>`).join('')}</div>
@@ -193,25 +214,25 @@ document.addEventListener('click',e=>{
 const b=e.target.closest('button');
 if(e.target===help){help.close();return}
 if(!b)return;if(b.id==='helpBtn'){help.showModal();return}
+if(b.id==='csv'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv()],{type:'text/csv;charset=utf-8'}));a.download='money-map-'+id(new Date())+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);return}
 const s=b.dataset;
 if(b.type==='submit'&&b.closest('form[data-edit]'))return;
 if(s.cancel){editing=null;render();return}
 if(s.edit){const[k,i]=s.edit.split(':'),x=data[month][k][i];editing={k,i:+i,n:x.n,v:x.v};open='';render();app.querySelector('form[data-edit] input').focus();return}
-if(s.view||s.shift||s.go||s.del||s.copy||s.open!==undefined)editing=null;
+if(s.view||s.shift||s.go||s.del||s.open!==undefined)editing=null;
 if(s.view){view=s.view;open=''}
 else if(s.shift){const d=at(month);d.setMonth(d.getMonth()+ +s.shift);month=id(d);open=''}
 else if(s.go){month=s.go;view='now'}
 else if(s.open!==undefined)open=s.open;
 else if(s.del){const[k,i]=s.del.split(':');edit()[k].splice(i,1);save()}
-else if(s.copy){data[month]={...JSON.parse(JSON.stringify(data[s.copy])),note:edit().note};save()}
 else return;
 render();
 if(s.open)app.querySelector('form input').focus()});
 app.addEventListener('submit',e=>{e.preventDefault();const f=e.target,x=f.elements;
 if(f.dataset.edit){const n=x.n.value.trim(),v=Math.round(x.v.value*100)/100;if(!n||!(v>0))return;
 const list=edit()[editing.k],same=y=>y&&y.n===editing.n&&y.v===editing.v,row=same(list[editing.i])?list[editing.i]:list.find(same);
-editing=null;if(row){row.n=n;row.v=v;save()}render();return}
-const key=f.dataset.k,k=x.k?x.k.value:key,n=x.n.value.trim(),v=Math.round(x.v.value*100)/100;if(!n||!(v>0))return;edit()[k].push({n,v});save();open='';render()});
+editing=null;if(row){row.n=n;row.v=v;if(x.r.checked)row.r=1;else delete row.r;save()}render();return}
+const key=f.dataset.k,k=x.k?x.k.value:key,n=x.n.value.trim(),v=Math.round(x.v.value*100)/100;if(!n||!(v>0))return;edit()[k].push(x.r.checked?{n,v,r:1}:{n,v});save();open='';render()});
 app.addEventListener('input',e=>{if(e.target.id==='note'){edit().note=e.target.value;save();saved.textContent=e.target.value?'Saved':'Nothing written yet'}});
 render();
 </script>
