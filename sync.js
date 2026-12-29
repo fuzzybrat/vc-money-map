@@ -20,17 +20,17 @@ const open_=async(d,k)=>JSON.parse(new TextDecoder().decode(await crypto.subtle.
 const merge=(mine,theirs)=>{const out={...theirs};for(const m in mine)if(!out[m]||(mine[m].at||0)>=(out[m].at||0))out[m]=mine[m];return out};
 async function sync(){
   if(!user||!key)return;
-  const u=user,k=key,s=salt;
+  const u=user,k=key,s=salt,wipe=localStorage.getItem('mm-clear')==='1';
   const merged=await F.runTransaction(db,async tx=>{
     const snap=await tx.get(ref());
     // Never recreate a copy that was deleted, or overwrite one with a new passphrase, from another device.
     if(snap.exists()?snap.data().salt!==b64(s):!fresh)throw new Error('reset');
-    const all=merge(data,snap.exists()?await open_(snap.data(),k):{});
+    const all=wipe?{...data}:merge(data,snap.exists()?await open_(snap.data(),k):{});
     const iv=crypto.getRandomValues(new Uint8Array(12));
     const blob=await crypto.subtle.encrypt({name:'AES-GCM',iv},k,new TextEncoder().encode(JSON.stringify(all)));
     tx.set(ref(),{salt:b64(s),iv:b64(iv),blob:b64(blob),updated:F.serverTimestamp()});
     return all});
-  fresh=false;
+  fresh=false;if(wipe)localStorage.removeItem('mm-clear');
   if(u!==user)return;
   const next=merge(data,clean(merged)),changed=JSON.stringify(next)!==JSON.stringify(data);
   data=next;
@@ -69,6 +69,7 @@ box.onclick=async e=>{const id=e.target.id;
     key=null;await queue;await F.deleteDoc(ref());localStorage.removeItem('mm-owner');await A.deleteUser(user)}
   }catch(err){show('That did not work. Check your connection and try again.',btn('out','Sign out'))}};
 addEventListener('mm-save',()=>{clearTimeout(timer);timer=setTimeout(run,1500)});
+addEventListener('mm-clear',()=>{if(user){localStorage.setItem('mm-clear','1');run()}});
 addEventListener('online',run);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)run()});
 A.onAuthStateChanged(auth,async u=>{user=u;key=null;
