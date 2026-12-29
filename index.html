@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-3K0mfCO4rrdKmgUuIp3qVJdN1YHHMPtiFah83XW8cyQ=' 'sha256-glBqoHA8Wk/pEZ4vkXguKtFwj21Z6gsKChqc23dPauU=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://fonts.gstatic.com; frame-src https://vc-money-map.firebaseapp.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-7aLMcrtZXk0KOH/AYcC+h6y2T71nl0ztZnEy28Rfz1Y=' 'sha256-glBqoHA8Wk/pEZ4vkXguKtFwj21Z6gsKChqc23dPauU=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://fonts.gstatic.com; frame-src https://vc-money-map.firebaseapp.com; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Money Map</title>
@@ -192,9 +192,9 @@ const defs=Object.entries(GRAD).map(([k,[a,b]])=>`<linearGradient id="g-${k}" x1
 const grid=[0,1,2,3,4].map(i=>{const v=max*i/4,y=H-v/max*H;return `<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="#fff" stroke-opacity="${i?.12:.3}"${i?' stroke-dasharray="3 6"':''}/><text x="${L-10}" y="${y+4}" text-anchor="end" font-size="11" fill="#b8cde2">${kfmt(v)}</text>`}).join('');
 const bars=R.map((x,i)=>{const cx=L+i*step+step/2,x0=cx-bw/2;let y=H;const tot=x.t.ess+x.t.life+x.t.grow+x.t.left,th=tot/max*H;
 const segs=MC.map(([k,nm])=>{const h=x.t[k]/max*H;y-=h;return h>0?`<rect x="${x0}" y="${y}" width="${bw}" height="${h}" fill="url(#g-${k})" stroke="#0b3566" stroke-opacity=".5" stroke-width="1.5"><title>${nm}: ${money(x.t[k])}</title></rect>`:''}).join('');
-const yy=at(x.m);return `<g><clipPath id="c${i}"><rect x="${x0}" y="${H-th}" width="${bw}" height="${th}" rx="8"/></clipPath><g clip-path="url(#c${i})">${segs}</g>${x.t.income&&step>=30?`<text x="${cx}" y="${H-th-7}" text-anchor="middle" font-size="11" font-weight="600" fill="#a6ee5c">${Math.round(x.t.rate)}%</text>`:''}${step<34&&(R.length-1-i)%2?'':`<text x="${cx}" y="${H+20}" text-anchor="middle" font-size="12" fill="#d8e6f4">${yy.toLocaleString('en-US',{month:'short'})}${yy.getMonth()===0||!i?' ’'+String(yy.getFullYear()).slice(2):''}</text>`}</g>`}).join('');
+const yy=at(x.m);return `<g><clipPath id="c${i}"><rect x="${x0}" y="${H-th}" width="${bw}" height="${th}" rx="8"/></clipPath><g clip-path="url(#c${i})">${segs}</g>${step<34&&(R.length-1-i)%2?'':`<text x="${cx}" y="${H+20}" text-anchor="middle" font-size="12" fill="#d8e6f4">${yy.toLocaleString('en-US',{month:'short'})}${yy.getMonth()===0||!i?' ’'+String(yy.getFullYear()).slice(2):''}</text>`}</g>`}).join('');
 const sr=R.map(x=>`${name(x.m)}: invested ${money(x.t.grow)}, left over ${money(x.t.left)}`).join('. ');
-return `<section style="margin:0 0 20px"><div class="flex"><h2 class="caps">Where your money went</h2><span class="hintc">% = share invested</span></div><svg viewBox="0 -24 ${W} ${H+48}" width="100%" role="img" aria-label="Monthly chart. ${esc(sr)}" style="margin-top:14px;display:block"><defs>${defs}</defs>${grid}${bars}</svg><div class="legend2">${MC.map(([k,n])=>`<span><i class="dot" style="background:linear-gradient(${GRAD[k][0]},${GRAD[k][1]})"></i> ${n}</span>`).join('')}</div></section>`}
+return `<section style="margin:0 0 20px"><div class="flex"><h2 class="caps">Where your money went</h2></div><svg viewBox="0 -24 ${W} ${H+48}" width="100%" role="img" aria-label="Monthly chart. ${esc(sr)}" style="margin-top:14px;display:block"><defs>${defs}</defs>${grid}${bars}</svg><div class="legend2">${MC.map(([k,n])=>`<span><i class="dot" style="background:linear-gradient(${GRAD[k][0]},${GRAD[k][1]})"></i> ${n}</span>`).join('')}</div></section>`}
 const csvCell=v=>{v=String(v);if(/^[=+\-@\t\r]/.test(v)&&isNaN(v))v="'"+v;return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 const months=()=>Object.keys(data).filter(m=>LISTS.some(k=>data[m][k].length)).sort();
 // ---- Export in the layout of the "My Money Map" sheet ----
@@ -216,15 +216,12 @@ cr.forEach((r,i)=>{inp['N'+(6+i)]=r.n;if(r.v!==null)inp['O'+(6+i)]=r.v});
 const inc=sum2(d.income.map(x=>x.v)),exp=sum2(rows.map(r=>r.v)),core=sum2(rows.filter(r=>r.c==='Core').map(r=>r.v)),choice=sum2(rows.filter(r=>r.c==='Choice').map(r=>r.v)),
 rem=inc-exp,comp=rem<=0?0:rem,k=[core,choice,comp].map(v=>inc?v/inc:0),L=[k[0]<=.5?'1':'0',k[1]<=.3?'1':'0',k[2]>=.2?'1':'0'];
 return{inp,calc:{Y5:inc,Y6:exp,Y7:rem,J6:core,J7:choice,J8:comp,K6:k[0],K7:k[1],K8:k[2],L6:L[0],L7:L[1],L8:L[2],R5:L.reduce((t,v)=>t+ +v,0),O10:sum2(cr.map(r=>r.v))},rowCount:Math.max(rows.length,d.income.length)}}
-// CSV: the same grid as the sheet (columns A to Y), one block per month
-const colName=i=>String.fromCharCode(65+i);
-function csv(){const $=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),pc=n=>Math.round(n*100)+'%',out=[];
-const fixed={B1:'CAPITAL',E1:'CORE & CHOICE',I1:'RESULT',N1:'COMPOUND',Q1:'REFLECT',X4:'Summary',Y4:'Current',B5:'Name',C5:'Amount',E5:'Name',F5:'Amount',G5:'Category',I5:'Categories',J5:'Total',K5:'Breakdown',N5:'Name',O5:'Amount',Q5:'Your Money Map Score',X5:'Total Income',X6:'Total Expenses',X7:'Remaining Amount',I6:'Core',I7:'Choice',I8:'Compound',I9:'Targets: Core ≤ 50% · Choice ≤ 30% · Compound ≥ 20%',N10:'Total',Q6:'Score guide',Q7:'Great',R7:'3',Q8:'Okay',R8:'2',Q9:'Need Improvement',R9:'1',Q10:'Poor',R10:'0'};
-months().forEach((m,n)=>{const{inp,calc:c,rowCount}=sheetModel(m),g={...fixed};
-for(const[a,v]of Object.entries(inp))g[a]=typeof v==='number'?$(v):v;
-Object.assign(g,{Y5:$(c.Y5),Y6:$(c.Y6),Y7:$(c.Y7),J6:$(c.J6),J7:$(c.J7),J8:$(c.J8),K6:pc(c.K6),K7:pc(c.K7),K8:pc(c.K8),R5:String(c.R5),O10:$(c.O10)});
-if(n)out.push([]);out.push(['',name(m)]);
-for(let r=1;r<=Math.max(10,5+rowCount);r++)out.push(Array.from({length:25},(_,i)=>g[colName(i)+r]??''))});
+// CSV: one short, plain table per month
+function csv(){const $=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),T=[['income','Income'],['ess','Core'],['life','Choice'],['grow','Invest']],out=[];
+months().forEach((m,i)=>{const t=totals(m);if(i)out.push([]);
+out.push([name(m)],['Category','Name','Amount']);
+for(const[k,label]of T)for(const x of data[m][k])out.push([label,x.n,$(x.v)]);
+out.push([],['Total income','',$(t.income)],['Total spent','',$(t.exp)],['Total invested','',$(t.grow)],[t.left<0?'Over budget':'Left over','',$(Math.abs(t.left))])});
 return '\ufeff'+out.map(r=>r.map(csvCell).join(',')).join('\r\n')}
 // XLSX: your own sheet as the template, one tab per month, with live formulas
 const crcT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
@@ -263,7 +260,7 @@ return zip([['[Content_Types].xml',enc.encode(ct)],['_rels/.rels',enc.encode(roo
 const save2=(blob,ext)=>{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='money-map-'+id(new Date())+'.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
 function history(){const ms=months().reverse();
 if(!ms.length)return `<section style="margin:0"><div class="nothing">Nothing here yet.</div></section>`;
-return chart()+`<section style="margin:0"><div class="flex histhead"><h2 class="caps">History</h2><div class="btns"><button id="csv" class="pill caps">Export CSV</button><button id="xlsx" class="pill caps">Export Excel</button></div></div><p>Invested so far: ${money(ms.reduce((a,m)=>a+sum(data[m].grow),0))}</p>${ms.map(m=>{const t=totals(m);return `<div class="item flex"><span><button data-go="${m}" style="padding:0;font-weight:500">${name(m)}</button><br>In ${money(t.income)}, spent ${money(t.exp)}, invested ${money(t.grow)}</span><span class="pill">${LABEL[t.score]}</span></div>`}).join('')}<p id="xmsg" role="status" class="hintc" style="margin:12px 0 0"></p><div class="danger"><button id="clearall" class="pill caps">Clear all data</button></div></section>`}
+return chart()+`<section style="margin:0"><div class="flex histhead"><h2 class="caps">History</h2><div class="btns"><button id="csv" class="pill caps">Export CSV</button><button id="xlsx" class="pill caps">Export Excel</button></div></div><p>Invested so far: ${money(ms.reduce((a,m)=>a+sum(data[m].grow),0))}</p>${ms.map(m=>{const t=totals(m);return `<div class="item flex"><span><button data-go="${m}" style="padding:0;font-weight:500">${name(m)}</button><br>Income was ${money(t.income)}, spent ${money(t.exp)}, invested ${money(t.grow)}, ${t.left<0?`and over budget by ${money(-t.left)}`:`with ${money(t.left)} left over`}.</span><span class="pill">${LABEL[t.score]}</span></div>`}).join('')}<p id="xmsg" role="status" class="hintc" style="margin:12px 0 0"></p><div class="danger"><button id="clearall" class="pill caps">Clear all data</button></div></section>`}
 function render(){
 document.querySelectorAll('.tabs button').forEach(b=>b.className=b.dataset.view===view?'on':'');
 if(view==='hist'){app.innerHTML=history();return}
