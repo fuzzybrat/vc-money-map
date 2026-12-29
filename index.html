@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-27EikjLqG+8lUa23oTKjaD+MhOZOffZZj8Pdkfx6DsM=' 'sha256-glBqoHA8Wk/pEZ4vkXguKtFwj21Z6gsKChqc23dPauU=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://fonts.gstatic.com; frame-src https://vc-money-map.firebaseapp.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tALaRQnso6J0Tac9Aq67iVYyUdCQa1LBJVWlAxPUqzQ=' 'sha256-glBqoHA8Wk/pEZ4vkXguKtFwj21Z6gsKChqc23dPauU=' https://www.gstatic.com https://apis.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.googleapis.com https://www.gstatic.com https://fonts.gstatic.com; frame-src https://vc-money-map.firebaseapp.com; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Money Map</title>
@@ -110,6 +110,7 @@ section>h2.caps{margin-bottom:10px}
 .rpt{color:var(--lime);font-size:14px}
 .legend2{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;font-size:14px;color:var(--mute)}.legend2 .dot{margin-right:4px}
 #app .pill.caps{cursor:pointer}
+.hintc{font-size:12px;color:var(--mute);white-space:nowrap}@media(max-width:560px){.hintc{display:none}}
 </style>
 </head>
 <body>
@@ -179,18 +180,30 @@ const rec=k=>data[prev][k].filter(x=>x.r).map(x=>({...x}));
 if(!LISTS.some(k=>rec(k).length))return;
 const t=edit();LISTS.forEach(k=>t[k].push(...rec(k)));t.auto=true;save()}
 const MC=[['ess','Core','#fff'],['life','Choice','var(--gold)'],['grow','Invest','var(--lime)'],['left','Left over','var(--grey)']];
+const GRAD={ess:['#ffffff','#bcd4ea'],life:['#ffd778','#f0a92c'],grow:['#a6ee5c','#5cbf1e'],left:['#b4d2e4','#7da8c4']};
+const niceMax=v=>{const p=10**Math.floor(Math.log10(v/4)),f=v/4/p,m=[1,2,2.5,5,10].find(x=>x>=f);return m*p*4};
+const kfmt=v=>v>=1000?'$'+(v/1000).toFixed(v%1000?1:0)+'k':'$'+v;
 function chart(){const ms=Object.keys(data).sort().slice(-12);if(!ms.length)return '';
-const R=ms.map(m=>{const t=totals(m);return{m,t:{...t,left:Math.max(t.left,0)}}}),max=Math.max(1,...R.map(x=>x.t.ess+x.t.life+x.t.grow+x.t.left)),W=600,H=190,step=W/R.length,bw=Math.min(40,step*.62);
-const bars=R.map((x,i)=>{let y=H;const cx=i*step+step/2;
-return MC.map(([k,,c])=>{const h=x.t[k]/max*H;y-=h;return h>0?`<rect x="${cx-bw/2}" y="${y}" width="${bw}" height="${h}" fill="${c}" rx="2"/>`:''}).join('')+`<text x="${cx}" y="${H+18}" text-anchor="middle" font-size="12" fill="#d8e6f4">${at(x.m).toLocaleString('en-US',{month:'short'})}${at(x.m).getMonth()===0||!i?' ’'+String(at(x.m).getFullYear()).slice(2):''}</text>`}).join('');
+const R=ms.map(m=>{const t=totals(m);return{m,t:{...t,left:Math.max(t.left,0)}}}),top=Math.max(1,...R.map(x=>x.t.ess+x.t.life+x.t.grow+x.t.left)),max=niceMax(top),L=46,W=Math.max(300,Math.min(640,(app.clientWidth||640)-40)),H=200,step=(W-L)/R.length,bw=Math.min(34,step*.56);
+const defs=Object.entries(GRAD).map(([k,[a,b]])=>`<linearGradient id="g-${k}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`).join('');
+const grid=[0,1,2,3,4].map(i=>{const v=max*i/4,y=H-v/max*H;return `<line x1="${L}" x2="${W}" y1="${y}" y2="${y}" stroke="#fff" stroke-opacity="${i?.12:.3}"${i?' stroke-dasharray="3 6"':''}/><text x="${L-10}" y="${y+4}" text-anchor="end" font-size="11" fill="#b8cde2">${kfmt(v)}</text>`}).join('');
+const bars=R.map((x,i)=>{const cx=L+i*step+step/2,x0=cx-bw/2;let y=H;const tot=x.t.ess+x.t.life+x.t.grow+x.t.left,th=tot/max*H;
+const segs=MC.map(([k])=>{const h=x.t[k]/max*H;y-=h;return h>0?`<rect x="${x0}" y="${y}" width="${bw}" height="${h}" fill="url(#g-${k})" stroke="#0b3566" stroke-opacity=".5" stroke-width="1.5"/>`:''}).join('');
+const tip=`${name(x.m)}: Core ${money(x.t.ess)}, Choice ${money(x.t.life)}, Invest ${money(x.t.grow)}, Left over ${money(x.t.left)}`;
+const yy=at(x.m);return `<g><title>${esc(tip)}</title><clipPath id="c${i}"><rect x="${x0}" y="${H-th}" width="${bw}" height="${th}" rx="8"/></clipPath><g clip-path="url(#c${i})">${segs}</g>${x.t.income&&step>=30?`<text x="${cx}" y="${H-th-7}" text-anchor="middle" font-size="11" font-weight="600" fill="#a6ee5c">${Math.round(x.t.rate)}%</text>`:''}${step<34&&(R.length-1-i)%2?'':`<text x="${cx}" y="${H+20}" text-anchor="middle" font-size="12" fill="#d8e6f4">${yy.toLocaleString('en-US',{month:'short'})}${yy.getMonth()===0||!i?' ’'+String(yy.getFullYear()).slice(2):''}</text>`}</g>`}).join('');
 const sr=R.map(x=>`${name(x.m)}: invested ${money(x.t.grow)}, left over ${money(x.t.left)}`).join('. ');
-return `<section style="margin:0 0 20px"><h2 class="caps">Where your money went</h2><svg viewBox="0 -14 ${W} ${H+34}" width="100%" role="img" aria-label="Monthly chart. ${esc(sr)}" style="margin-top:12px"><text x="0" y="-2" font-size="12" fill="#d8e6f4">${money(max)}</text><line x1="0" x2="${W}" y1="${H}" y2="${H}" stroke="#ffffff33"/>${bars}</svg><div class="legend2">${MC.map(([,n,c])=>`<span><i class="dot" style="--c:${c}"></i> ${n}</span>`).join('')}</div></section>`}
-const csvCell=v=>{v=String(v);if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
-function csv(){const T={income:'Income',ess:'Core',life:'Choice',grow:'Invest'},out=[['Month','Type','Name','Amount','Repeats monthly']];
-for(const m of Object.keys(data).sort())for(const k of LISTS)for(const x of data[m][k])out.push([m,T[k],x.n,x.v.toFixed(2),x.r?'Yes':'No']);
+return `<section style="margin:0 0 20px"><div class="flex"><h2 class="caps">Where your money went</h2><span class="hintc">% = share invested</span></div><svg viewBox="0 -24 ${W} ${H+48}" width="100%" role="img" aria-label="Monthly chart. ${esc(sr)}" style="margin-top:14px;display:block"><defs>${defs}</defs>${grid}${bars}</svg><div class="legend2">${MC.map(([k,n])=>`<span><i class="dot" style="background:linear-gradient(${GRAD[k][0]},${GRAD[k][1]})"></i> ${n}</span>`).join('')}</div></section>`}
+const csvCell=v=>{v=String(v);if(/^[=+\-@\t\r]/.test(v)&&isNaN(v))v="'"+v;return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+// One file, two tidy tables: a monthly summary, then every entry.
+function csv(){const ms=Object.keys(data).sort(),T={income:'Income',ess:'Core',life:'Choice',grow:'Invest'},f=n=>n.toFixed(2),
+out=[['Money Map export','Created '+new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})],[],['MONTHLY SUMMARY'],
+['Month','Income','Core','Choice','Invest','Left over','Share invested','Score','Note for next month']];
+for(const m of ms){const t=totals(m);out.push([name(m),f(t.income),f(t.ess),f(t.life),f(t.grow),f(t.left),t.income?t.rate.toFixed(1)+'%':'',LABEL[t.score],data[m].note])}
+out.push([],['ALL ENTRIES'],['Month','Category','Name','Amount','Repeats every month']);
+for(const m of ms)for(const k of LISTS)for(const x of data[m][k])out.push([name(m),T[k],x.n,f(x.v),x.r?'Yes':'No']);
 return '\ufeff'+out.map(r=>r.map(csvCell).join(',')).join('\r\n')}
 function history(){const ms=Object.keys(data).sort().reverse();
-return chart()+`<section style="margin:0"><div class="flex"><h2 class="caps">History</h2>${ms.length?'<button id="csv" class="pill caps">Export CSV</button>':''}</div><p>Invested so far: ${money(ms.reduce((a,m)=>a+sum(data[m].grow),0))}</p>${ms.map(m=>{const t=totals(m);return `<div class="item flex"><span><button data-go="${m}" style="padding:0;font-weight:500">${name(m)}</button><br>In ${money(t.income)}, spent ${money(t.exp)}, invested ${money(t.grow)}</span><span class="pill">${LABEL[t.score]}</span></div>`}).join('')||'<div class="empty">No months yet. Add income under This month to start.</div>'}</section>`}
+return chart()+`<section style="margin:0"><div class="flex"><h2 class="caps">History</h2>${ms.length?'<button id="csv" class="pill caps">Export CSV</button>':''}</div><p>Invested so far: ${money(ms.reduce((a,m)=>a+sum(data[m].grow),0))}</p>${ms.map(m=>{const t=totals(m);return `<div class="item flex"><span><button data-go="${m}" style="padding:0;font-weight:500">${name(m)}</button><br>In ${money(t.income)}, spent ${money(t.exp)}, invested ${money(t.grow)}</span><span class="pill">${LABEL[t.score]}</span></div>`}).join('')||'<div class="empty">Nothing here yet. Add your first income on the This month tab to start your history.</div>'}</section>`}
 function render(){
 document.querySelectorAll('.tabs button').forEach(b=>b.className=b.dataset.view===view?'on':'');
 if(view==='hist'){app.innerHTML=history();return}
