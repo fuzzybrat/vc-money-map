@@ -41,6 +41,7 @@ header .wrap{height:64px}
 .guide p+p{margin-top:5px}.guide .caps{margin-bottom:8px}
 .guide b{font-weight:500;color:var(--ink)}
 .dot{display:inline-block;flex:none;width:8px;height:8px;border-radius:50%;background:var(--c,var(--lime))}
+.logo{display:block;border-radius:8px;flex:none}
 .tabs button{height:64px;padding:0;margin-left:14px;color:var(--mute);border-bottom:2px solid transparent}
 .tabs .on{color:var(--ink);border-bottom-color:var(--lime)}
 [hidden]{display:none!important}
@@ -108,7 +109,16 @@ section>h2.caps{margin-bottom:10px}
 </head>
 <body>
 <header><div class="wrap flex">
-<div class="brand"><button id="helpBtn" aria-label="How it works" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.2 9.2a2.9 2.9 0 0 1 5.6 1c0 1.9-2.8 2.4-2.8 4"/><path d="M12 17.6v.1"/></svg></button><i class="dot"></i>MONEY MAP</div>
+<div class="brand"><button id="helpBtn" aria-label="How it works" aria-haspopup="dialog"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.2 9.2a2.9 2.9 0 0 1 5.6 1c0 1.9-2.8 2.4-2.8 4"/><path d="M12 17.6v.1"/></svg></button><svg class="logo" viewBox="176 176 672 672" width="30" height="30" role="img" aria-label="Money Map">
+<circle cx="512" cy="512" r="330" fill="#74d830"/>
+<g fill="#74d830" stroke="#0a2a58" stroke-width="34" stroke-linejoin="round" stroke-linecap="round">
+<ellipse cx="428" cy="385" rx="50" ry="132" transform="rotate(-12 428 385)"/>
+<ellipse cx="596" cy="385" rx="50" ry="132" transform="rotate(12 596 385)"/>
+<ellipse cx="512" cy="590" rx="165" ry="140"/>
+</g>
+<g fill="#0a2a58" font-family="DejaVu Sans, Arial, sans-serif" font-weight="700" font-size="136" text-anchor="middle">
+<text x="446" y="632">$</text><text x="578" y="632">$</text></g>
+<path d="M486 666h52q8 0 3 8l-23 26q-6 6-12 0l-23-26q-5-8 3-8z" fill="#0a2a58"/></svg>MONEY MAP</div>
 <div class="tabs"><button data-view="now">This month</button><button data-view="hist">History</button></div>
 </div></header>
 <main class="wrap" id="app"></main>
